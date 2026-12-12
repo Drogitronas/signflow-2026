@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wanderer - Profile</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="variables.css">
+    <link rel="stylesheet" href="mystyle.css">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light custom-bg">
+        <a class="navbar-brand" href="index.html">
+            WANDERER
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mr-auto">
+
+                <li class="nav-item active">
+                    <a class="nav-link" href="wander.html">Home <span class="sr-only">(current)</span></a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="aboutUs.html">about us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="contact.html">contact</a>
+                </li>
+                <li class="nav-item" id="loginNavItem">
+                    <a class="nav-link" href="login.html">login</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="profile.html">profile </a>
+                </li>
+
+            </ul>
+            <form class="form-inline my-2 my-lg-0" action="wander.html" method="GET">
+                <input class="form-control mr-sm-2" type="search" name="q" placeholder="Search posts" aria-label="Search">
+                <button class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Profile -->
+    <div class="container profileContainer">
+
+        <div class="profileHeader">
+
+            <div class="profileCover"></div>
+
+            <div class="profileInfo">
+
+                <form action="../php/upload_avatar.php" method="POST" enctype="multipart/form-data" id="avatarForm">
+                    <label for="avatarInput" style="cursor: pointer;" title="Click to change profile picture">
+                        <img src="unkown.png" id="userAvatar" class="profilePicture" alt="Profile picture">
+
+                    </label>
+                    <input type="file" id="avatarInput" name="avatar" accept="image/*" style="display: none;"
+                        onchange="document.getElementById('avatarForm').submit();">
+                </form>
+
+
+
+
+
+
+                <div class="profileDetails">
+
+
+
+                    <div id="userLoggedIn" style="display: none;">
+                        <span id="userName"></span> <span class="profileUsername" id="userId"></span>
+                    </div>
+                    <span class="onlineStatus">● Online</span>
+
+                    <p class="profileBio" id="profileBio"></p>
+                </div>
+
+                <div class="profileButtons">
+                    <button class="btn btn-primary" id="followProfileBtn" style="display:none;">Follow</button>
+                    <button class="btn btn-outline-light" id="editProfileBtn">Edit Profile</button>
+                </div>
+
+            </div>
+
+            <div class="profileStats">
+                <div>
+                    <h4 id="postCount">0</h4>
+                    <p>Posts</p>
+                </div>
+
+                <div>
+                    <h4 id="followerCount">0</h4>
+                    <p>Followers</p>
+                </div>
+
+                <div>
+                    <h4 id="followingCount">0</h4>
+                    <p>Following</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Profile Content -->
+        <div class="row mt-4">
+
+            <!-- About -->
+            <div class="col-lg-4 mb-4">
+                <div class="profileCard">
+                    <h4>About Me</h4>
+
+                    <p id="aboutBio"></p>
+
+                    <hr>
+
+                    <p><strong>Location:</strong> Lithuania</p>
+                    <p><strong>Joined:</strong> January 2026</p>
+                    <p><strong>Interests:</strong> Gaming, Music, Coding</p>
+                </div>
+
+                <div class="profileCard mt-4">
+                    <h4>Following</h4>
+
+                    <div class="d-flex flex-wrap" id="followingList"></div>
+                </div>
+            </div>
+
+            <!-- Posts -->
+            <div class="col-lg-8">
+
+                <div class="profileCard mb-4">
+                    <h4>Posts</h4>
+
+
+                    <div id="postsFeed"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer class="text-center mt-5 p-4">
+        <p>© 2026 Wanderer. All rights reserved.</p>
+    </footer>
+
+    <script src="feed.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const $ = (id) => document.getElementById(id);
+            const viewId = new URLSearchParams(location.search).get('id');   // profile.html?id=3
+            let currentBio = '';
+
+            const showBio = (bio, mine) => {
+                currentBio = bio || '';
+                const text = currentBio || (mine ? 'No bio yet. Click "Edit Profile" to add one.' : 'No bio yet.');
+                $('profileBio').textContent = text;
+                $('aboutBio').textContent = text;
+            };
+
+            const renderFollowing = (users) => {
+                const list = $('followingList');
+                list.innerHTML = '';
+                if (!users.length) {
+                    list.innerHTML = '<p class="text-muted small">Not following anyone yet.</p>';
+                    return;
+                }
+                users.forEach(u => {
+                    const a = document.createElement('a');
+                    a.href = 'profile.html?id=' + u.id;
+                    const img = document.createElement('img');
+                    img.src = u.profile_image;
+                    img.className = 'friendPicture';
+                    img.alt = u.username;
+                    img.title = u.username;
+                    a.appendChild(img);
+                    list.appendChild(a);
+                });
+            };
+
+            // ----- Load the profile being viewed (own profile when there is no ?id) -----
+            let profile = null;
+            try {
+                const res = await fetch('../php/get_profile.php' + (viewId ? '?id=' + encodeURIComponent(viewId) : ''));
+                profile = await res.json();
+            } catch (err) {
+                console.error(err);
+            }
+
+            if (!profile || profile.status !== 'success') {
+                // Only send people to the login page if they really are logged out
+                if (profile && profile.code === 'login') { window.location.href = 'login.html'; return; }
+                const msg = !profile
+                    ? 'Could not load the profile (server error). Open ../php/get_profile.php in your browser to see the error.'
+                    : (profile.message || 'User not found.');
+                $('postsFeed').innerHTML = '';
+                const box = document.createElement('div');
+                box.className = 'alert alert-danger m-3';
+                box.textContent = msg;
+                $('postsFeed').appendChild(box);
+                return;
+            }
+
+            const isMe = profile.is_me;
+            $('userLoggedIn').style.display = 'block';
+            $('userName').textContent = profile.username;
+            $('userId').textContent = '@' + profile.username;
+            $('userAvatar').src = profile.profile_image;
+            $('postCount').textContent = profile.posts;
+            $('followerCount').textContent = profile.followers;
+            $('followingCount').textContent = profile.following;
+            showBio(profile.bio, isMe);
+            renderFollowing(profile.following_users);
+            document.title = 'Wanderer - ' + profile.username;
+
+            if (isMe) {
+                // ----- Edit bio -----
+                $('editProfileBtn').addEventListener('click', () => {
+                    if ($('bioEditor')) return;
+                    const bioEl = $('profileBio');
+                    const wrap = document.createElement('div');
+                    wrap.id = 'bioEditor';
+                    wrap.innerHTML = '<textarea class="form-control mb-2" maxlength="255" rows="3"></textarea>' +
+                        '<button type="button" class="btn btn-primary btn-sm mr-2" data-act="save">Save</button>' +
+                        '<button type="button" class="btn btn-outline-light btn-sm" data-act="cancel">Cancel</button>';
+                    const ta = wrap.querySelector('textarea');
+                    ta.value = currentBio;
+                    bioEl.style.display = 'none';
+                    bioEl.after(wrap);
+                    ta.focus();
+
+                    const close = () => { wrap.remove(); bioEl.style.display = ''; };
+                    wrap.querySelector('[data-act="cancel"]').addEventListener('click', close);
+                    wrap.querySelector('[data-act="save"]').addEventListener('click', async () => {
+                        try {
+                            const res = await fetch('../php/update_profile.php', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ bio: ta.value })
+                            });
+                            const d = await res.json();
+                            if (d.status === 'success') { showBio(d.bio, true); close(); }
+                            else alert(d.message || 'Klaida');
+                        } catch (err) { console.error(err); }
+                    });
+                });
+            } else {
+                // ----- Someone else's profile: follow button, no editing -----
+                $('editProfileBtn').style.display = 'none';
+                const online = document.querySelector('.onlineStatus');
+                if (online) online.style.display = 'none';
+
+                const label = document.querySelector('label[for="avatarInput"]');
+                if (label) { label.removeAttribute('for'); label.removeAttribute('title'); label.style.cursor = 'default'; }
+                const fileInput = $('avatarInput');
+                if (fileInput) fileInput.remove();
+
+                const fb = $('followProfileBtn');
+                fb.style.display = '';
+                fb.textContent = profile.is_following ? 'Following' : 'Follow';
+                fb.addEventListener('click', async () => {
+                    const d = await Feed.toggleFollow(profile.id, fb);   // sets the button text
+                    if (d) $('followerCount').textContent = d.followers;
+                });
+            }
+
+            document.addEventListener('feed:postDeleted', () => {
+                const el = $('postCount');
+                el.textContent = Math.max(0, Number(el.textContent) - 1);
+            });
+
+            Feed.init(isMe
+                ? { mine: true, onPosts: (posts) => { $('postCount').textContent = posts.length; } }
+                : { userId: profile.id });
+        });
+    </script>
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="nav.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+:root {
+    --main-bg-color: radial-gradient(circle, rgba(238, 174, 202, 1) 0%, rgba(148, 187, 233, 1) 100%);
+    --main-font: 'Helvetica';
+    --menu-bg: rgba(255, 255, 255, 0.5);
+    --menu-navbar-bg-color:linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    --main-font-color: grey;
+    --main-font-shadow: 2px 2px white;
+}
